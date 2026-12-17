@@ -84,6 +84,20 @@ test("token activity uses local calendar days across daylight saving changes", (
   }
 });
 
+test("weekly token activity includes the first day when midnight is skipped", () => {
+  const previousTz = process.env.TZ;
+  process.env.TZ = "Africa/Cairo";
+  try {
+    const usage = { dailyUsageBuckets: [{ startDate: "2026-04-18", tokens: 100 }] };
+    const week = buildTokenSeries(usage, "weekly", new Date(2026, 3, 24, 12)).at(-1);
+    assert.equal(week.key, "2026-04-18:2026-04-24");
+    assert.equal(week.value, 100);
+  } finally {
+    if (previousTz === undefined) delete process.env.TZ;
+    else process.env.TZ = previousTz;
+  }
+});
+
 test("usage rows expose actual daily records instead of invented monthly totals", () => {
   const usage = {
     dailyUsageBuckets: [
